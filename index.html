@@ -1,0 +1,72 @@
+import React, { useState } from "react";
+
+export default function TimeBlockCanvas() {
+  const [blocks, setBlocks] = useState([]);
+  const [title, setTitle] = useState("");
+
+  const addBlock = () => {
+    if (!title.trim()) return;
+    setBlocks([
+      ...blocks,
+      { id: Date.now(), title, position: Math.floor(Math.random() * 400) }
+    ]);
+    setTitle("");
+  };
+
+  const moveBlock = (id, change) => {
+    setBlocks((prev) =>
+      prev.map((b) =>
+        b.id === id ? { ...b, position: Math.max(0, b.position + change) } : b
+      )
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <h1 className="text-2xl font-bold mb-4 text-center">Time Block Canvas</h1>
+
+      <div className="flex justify-center mb-4">
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Add new activity"
+          className="border px-3 py-2 rounded-l"
+        />
+        <button
+          onClick={addBlock}
+          className="bg-black text-white px-4 py-2 rounded-r"
+        >
+          Add
+        </button>
+      </div>
+
+      <div className="relative h-[500px] w-full max-w-xl mx-auto border bg-white rounded">
+        {blocks.map((block) => (
+          <div
+            key={block.id}
+            className="absolute left-4 w-60 p-2 bg-blue-200 rounded shadow cursor-pointer"
+            style={{ top: block.position }}
+          >
+            <div className="flex justify-between">
+              <span>{block.title}</span>
+              <div>
+                <button
+                  onClick={() => moveBlock(block.id, -20)}
+                  className="px-2"
+                >
+                  ↑
+                </button>
+                <button
+                  onClick={() => moveBlock(block.id, 20)}
+                  className="px-2"
+                >
+                  ↓
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
